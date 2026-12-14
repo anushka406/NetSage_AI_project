@@ -1,0 +1,237 @@
+{
+  "NET-001": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct diagnosis — sub-interface down. Fix verified.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T10:15:00"
+  },
+  "NET-002": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — DHCP pool exhausted. Expanded pool size.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T10:22:00"
+  },
+  "NET-003": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — DNS lookup disabled. Enabled ip domain-lookup.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T10:28:00"
+  },
+  "NET-004": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — OSPF hello timer mismatch. Fixed timers on R2.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T10:35:00"
+  },
+  "NET-005": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — ACL blocking HTTP port 80. Fixed ACL rule.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T10:42:00"
+  },
+  "NET-006": {
+    "status": "edited",
+    "reviewer": "Engineer A",
+    "notes": "Root cause correct (missing overload keyword) but fix was incomplete — inside interface also needed ip nat inside designation. Added missing command.",
+    "edited_fix_steps": [
+      "configure terminal",
+      "interface GigabitEthernet0/0",
+      "ip nat inside",
+      "exit",
+      "ip nat inside source list 1 interface GigabitEthernet0/1 overload",
+      "end",
+      "write memory"
+    ],
+    "timestamp": "2026-08-26T10:50:00"
+  },
+  "NET-007": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — guest ACL too permissive. Added deny rule for internal networks.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T10:55:00"
+  },
+  "NET-008": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — VLAN 20 missing from trunk. Added to allowed list.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T11:02:00"
+  },
+  "NET-009": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — wrong default gateway on host. Fixed to 192.168.1.1.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T11:08:00"
+  },
+  "NET-010": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — SVI shut down. Enabled with no shutdown.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T11:15:00"
+  },
+  "NET-011": {
+    "status": "rejected",
+    "reviewer": "Senior Engineer B",
+    "notes": "AI said access instead of trunk, but both ports WERE in VLAN 10 access mode — VLAN 10 traffic should have passed. Real issue was SW2 VLAN database inconsistency: VLAN 10 not in active database despite running-config showing it. AI missed config-database mismatch.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T11:25:00"
+  },
+  "NET-012": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — OSPF passive interface. Removed passive-interface command.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T11:32:00"
+  },
+  "NET-013": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — wrong access VLAN on port. Changed to VLAN 40.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T11:38:00"
+  },
+  "NET-014": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — missing ip helper-address. Added DHCP relay.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T11:45:00"
+  },
+  "NET-015": {
+    "status": "edited",
+    "reviewer": "Engineer A",
+    "notes": "Root cause correct (unreachable next-hop) but confidence should be high not medium — direct evidence from ping. Also AI should have suggested correct next-hop 10.0.0.2 from topology context.",
+    "edited_fix_steps": [
+      "configure terminal",
+      "no ip route 172.16.0.0 255.255.0.0 10.0.0.5",
+      "ip route 172.16.0.0 255.255.0.0 10.0.0.2",
+      "end",
+      "write memory"
+    ],
+    "timestamp": "2026-08-26T11:52:00"
+  },
+  "NET-016": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — ACL missing FTP control port 21. Added permit rule.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T11:58:00"
+  },
+  "NET-017": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — NAT inside interface designation missing. Added ip nat inside.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T12:05:00"
+  },
+  "NET-018": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — RADIUS shared secret mismatch. Updated key.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T12:12:00"
+  },
+  "NET-019": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — native VLAN mismatch. Aligned both ends to VLAN 99.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T12:18:00"
+  },
+  "NET-020": {
+    "status": "edited",
+    "reviewer": "Engineer C",
+    "notes": "Root cause correct (gateway outside subnet) but fix was incomplete — AI should calculate correct gateway IP from subnet math. Host 10.1.1.50/28 → subnet 10.1.1.48/28 → router at 10.1.1.49.",
+    "edited_fix_steps": [
+      "On PC: set Default Gateway to 10.1.1.49",
+      "Verify: ping 10.1.1.49",
+      "Verify: ping 8.8.8.8"
+    ],
+    "timestamp": "2026-08-26T12:25:00"
+  },
+  "NET-021": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — OSPF redistribution missing subnets keyword. Added subnets.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T12:32:00"
+  },
+  "NET-022": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — ACL missing HTTPS port 443. Added permit rule.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T12:38:00"
+  },
+  "NET-023": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — duplicate IP address. Changed one host's static IP.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T12:45:00"
+  },
+  "NET-024": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — VTP domain name case mismatch. Fixed to CORP on SW2.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T12:52:00"
+  },
+  "NET-025": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — DAI untrusted uplink. Added ip arp inspection trust.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T12:58:00"
+  },
+  "NET-026": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — port security violation. Err-disabled recovery applied.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T13:05:00"
+  },
+  "NET-027": {
+    "status": "rejected",
+    "reviewer": "Senior Engineer B",
+    "notes": "Timer mismatch identified correctly, but AI missed the more critical issue: R1 (priority 110) lacks 'standby 1 preempt' — even after fixing timers, R1 cannot reclaim Active role from R2 (priority 100). Fix must include preempt command.",
+    "edited_fix_steps": [
+      "configure terminal",
+      "interface GigabitEthernet0/0",
+      "standby 1 timers 3 10",
+      "standby 1 preempt",
+      "end",
+      "write memory"
+    ],
+    "timestamp": "2026-08-26T13:15:00"
+  },
+  "NET-028": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — missing dot1Q encapsulation. Added encapsulation dot1Q 20.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T13:22:00"
+  },
+  "NET-029": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — IPv6 RA suppressed. Removed suppress-ra command.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T13:28:00"
+  },
+  "NET-030": {
+    "status": "accepted",
+    "reviewer": "Engineer A",
+    "notes": "Correct — CDP disabled globally. Enabled with cdp run.",
+    "edited_fix_steps": null,
+    "timestamp": "2026-08-26T13:35:00"
+  }
+}

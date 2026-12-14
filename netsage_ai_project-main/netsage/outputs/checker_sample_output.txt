@@ -1,0 +1,68 @@
+NetSage AI Rule Checker — Running 30 cases
+============================================================
+✗  NET-001   ERRORS_DETECTED   findings=1
+     [IF_DOWN] Interface GigabitEthernet0/0.30 is administratively down.
+✗  NET-002   ERRORS_DETECTED   findings=2
+     [DHCP_EXHAUSTED] DHCP pool is exhausted — 0 addresses available.
+     [APIPA_ADDR] Host has an APIPA address (169.254.x.x) — DHCP failed to assign an address.
+✗  NET-003   ERRORS_DETECTED   findings=1
+     [DNS_DISABLED] DNS lookup is disabled on the router — ip domain-lookup is off.
+✗  NET-004   ERRORS_DETECTED   findings=1
+     [OSPF_HELLO_MISMATCH] OSPF hello-timer mismatch detected: Hello values ['10', '20'] do not match between neighbours.
+✗  NET-005   ERRORS_DETECTED   findings=1
+     [acl_http] ACL rule is blocking HTTP/www traffic (port 80).
+✗  NET-006   ERRORS_DETECTED   findings=1
+     [NAT_OVERLOAD] NAT PAT/overload keyword is missing — only one internal host can be translated at a time.
+✗  NET-007   ERRORS_DETECTED   findings=1
+     [GUEST_ACL_PERMISSIVE] Guest VLAN ACL permits traffic to 'any' destination — guests can reach internal private servers.
+✗  NET-008   ERRORS_DETECTED   findings=1
+     [TRUNK_VLAN_PRUNED] Trunk only allows VLANs 10,30,40 — other VLANs may be pruned and unreachable.
+✗  NET-009   ERRORS_DETECTED   findings=1
+     [GW_UNREACHABLE] Default gateway 192.168.1.254 is unreachable from host — the gateway IP may be misconfigured.
+✗  NET-010   ERRORS_DETECTED   findings=1
+     [SVI_SHUTDOWN] Management SVI is administratively shut down — the switch is unreachable via its management IP.
+✗  NET-011   ERRORS_DETECTED   findings=1
+     [ACCESS_NOT_TRUNK] Inter-switch link is configured as an access port instead of a trunk — VLANs cannot cross.
+✗  NET-012   ERRORS_DETECTED   findings=1
+     [OSPF_PASSIVE] OSPF passive interface is enabled on an active link — LSAs are suppressed and no adjacencies form.
+✗  NET-013   ERRORS_DETECTED   findings=1
+     [WRONG_ACCESS_VLAN] Switch port is assigned to VLAN 14 but should be in VLAN 40 (topology mismatch).
+✗  NET-014   ERRORS_DETECTED   findings=1
+     [DHCP_RELAY] DHCP relay is not configured — ip helper-address is missing on this interface.
+✗  NET-015   ERRORS_DETECTED   findings=1
+     [STATIC_ROUTE_UNREACHABLE] Static route next-hop 10.0.0.5 is unreachable — traffic will be dropped (silent discard).
+✗  NET-016   ERRORS_DETECTED   findings=1
+     [acl_ftp] ACL permits FTP data port 20 (ftp-data) but is missing FTP control port 21.
+✗  NET-017   ERRORS_DETECTED   findings=1
+     [NAT_DIRECTION] Static NAT is configured but no interface is marked 'ip nat inside' — translations will not occur.
+✗  NET-018   ERRORS_DETECTED   findings=1
+     [RADIUS_MISMATCH] RADIUS shared secret mismatch — wireless clients cannot authenticate.
+✗  NET-019   ERRORS_DETECTED   findings=1
+     [NATIVE_VLAN_MISMATCH] Native VLAN mismatch detected on trunk link — traffic may leak between VLANs.
+✗  NET-020   ERRORS_DETECTED   findings=2
+     [GW_UNREACHABLE] Default gateway 10.1.1.30 is unreachable from host — the gateway IP may be misconfigured.
+     [GW_OUTSIDE_SUBNET] Default gateway 10.1.1.30 is outside the host's subnet (IP 10.1.1.50, mask 255.255.255.240).
+✗  NET-021   ERRORS_DETECTED   findings=1
+     [OSPF_REDIST_SUBNETS] OSPF redistribution is missing the 'subnets' keyword — only classful networks will be redistributed.
+✗  NET-022   ERRORS_DETECTED   findings=1
+     [ACL_MISSING_443] ACL permits HTTP (80) but is missing HTTPS (443) — outbound SSL/TLS is blocked.
+✗  NET-023   ERRORS_DETECTED   findings=1
+     [DUP_IP] Duplicate IP address 192.168.1.100 detected — two devices have the same IP.
+✗  NET-024   ERRORS_DETECTED   findings=1
+     [VTP_MISMATCH] VTP domain name mismatch: 'CORP' vs 'corp' (case-sensitive).
+✗  NET-025   ERRORS_DETECTED   findings=1
+     [DAI_UNTRUSTED] Dynamic ARP Inspection is dropping legitimate traffic — uplink port is not DAI-trusted.
+✗  NET-026   ERRORS_DETECTED   findings=1
+     [PORT_SEC_VIOLATION] Port security violation detected — port is in err-disabled state due to MAC limit exceeded.
+✗  NET-027   ERRORS_DETECTED   findings=1
+     [HSRP_TIMER_MISMATCH] HSRP timer mismatch: Hellotime values ['10', '3'] differ between peers.
+✗  NET-028   ERRORS_DETECTED   findings=2
+     [MISSING_ENCAP] Sub-interface GigabitEthernet0/0.20 has an IP address but is missing 802.1Q encapsulation.
+     [MISSING_ENCAP] Sub-interface shows 'Encapsulation Unknown' — dot1Q tag is missing.
+✗  NET-029   ERRORS_DETECTED   findings=1
+     [IPV6_RA_SUPPRESSED] IPv6 Router Advertisements are suppressed — SLAAC clients cannot auto-configure.
+✗  NET-030   ERRORS_DETECTED   findings=1
+     [CDP_DISABLED] CDP is disabled globally — neighbour discovery will not work.
+
+============================================================
+Total cases: 30  |  Cases with errors: 30  |  Total findings: 33

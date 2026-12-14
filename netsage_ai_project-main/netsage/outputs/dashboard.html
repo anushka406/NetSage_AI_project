@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetSage AI — Dashboard</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:#f0f2f5; color:#202124; }
+  .header { background:linear-gradient(135deg,#1a73e8,#1557b0); color:#fff; padding:2rem 3rem; }
+  .header h1 { font-size:1.8rem; margin-bottom:0.3rem; }
+  .header p { opacity:0.85; font-size:0.95rem; }
+  .container { max-width:1200px; margin:2rem auto; padding:0 2rem; }
+  .metrics-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
+  .metric-card { background:#fff; border-radius:12px; padding:1.5rem; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,0.1); transition:transform 0.2s; }
+  .metric-card:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,0.15); }
+  .metric-card .value { font-size:2.2rem; font-weight:700; color:#1a73e8; }
+  .metric-card .label { font-size:0.85rem; color:#5f6368; margin-top:0.3rem; }
+  .metric-card.green .value { color:#1e8e3e; }
+  .metric-card.orange .value { color:#f9ab00; }
+  .metric-card.red .value { color:#d93025; }
+  .section { background:#fff; border-radius:12px; padding:1.5rem; margin-bottom:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,0.1); }
+  .section h2 { font-size:1.1rem; margin-bottom:1rem; color:#202124; border-bottom:2px solid #e8eaed; padding-bottom:0.5rem; }
+  .chart-row { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+  .bar-chart { margin-top:0.5rem; }
+  .bar-row { display:flex; align-items:center; margin-bottom:0.5rem; }
+  .bar-label { width:180px; font-size:0.85rem; color:#5f6368; text-align:right; padding-right:0.8rem; }
+  .bar-track { flex:1; background:#e8eaed; border-radius:4px; height:24px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:4px; display:flex; align-items:center; padding-left:0.5rem; color:#fff; font-size:0.75rem; font-weight:600; transition:width 0.5s ease; }
+  .bar-fill.blue { background:linear-gradient(90deg,#1a73e8,#4285f4); }
+  .bar-fill.green { background:linear-gradient(90deg,#1e8e3e,#34a853); }
+  .bar-fill.orange { background:linear-gradient(90deg,#f9ab00,#fbbc04); }
+  .bar-fill.red { background:linear-gradient(90deg,#d93025,#ea4335); }
+  .bar-fill.purple { background:linear-gradient(90deg,#7b1fa2,#ab47bc); }
+  .bar-fill.teal { background:linear-gradient(90deg,#00897b,#26a69a); }
+  .table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+  .table th { background:#f8f9fa; padding:0.6rem; text-align:left; border-bottom:2px solid #e8eaed; font-weight:600; color:#5f6368; }
+  .table td { padding:0.6rem; border-bottom:1px solid #f1f3f4; }
+  .table tr:hover { background:#f8f9fa; }
+  .badge { display:inline-block; padding:0.15rem 0.6rem; border-radius:12px; font-size:0.75rem; font-weight:600; }
+  .badge-high { background:#fce8e6; color:#d93025; }
+  .badge-medium { background:#fef7e0; color:#f9ab00; }
+  .badge-low { background:#e6f4ea; color:#1e8e3e; }
+  .badge-accepted { background:#e6f4ea; color:#1e8e3e; }
+  .badge-edited { background:#fef7e0; color:#f9ab00; }
+  .badge-rejected { background:#fce8e6; color:#d93025; }
+  .badge-pending { background:#e8eaed; color:#5f6368; }
+  .check { color:#1e8e3e; font-weight:bold; }
+  .cross { color:#d93025; font-weight:bold; }
+  .pie-container { display:flex; align-items:center; justify-content:center; gap:2rem; }
+  .pie { width:160px; height:160px; border-radius:50%; position:relative; }
+  .pie-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+  .pie-center .num { font-size:1.5rem; font-weight:700; }
+  .pie-center .lbl { font-size:0.7rem; color:#5f6368; }
+  .pie-legend { font-size:0.85rem; }
+  .pie-legend div { margin-bottom:0.3rem; display:flex; align-items:center; gap:0.5rem; }
+  .pie-legend .dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
+  .correction-card { background:#fff; border-left:4px solid #f9ab00; border-radius:8px; padding:1rem 1.2rem; margin-bottom:1rem; }
+  .correction-card h3 { font-size:0.95rem; color:#d93025; margin-bottom:0.3rem; }
+  .correction-card .case-id { font-weight:700; color:#1a73e8; }
+  .correction-card .detail { font-size:0.82rem; color:#5f6368; margin-top:0.4rem; line-height:1.5; }
+  .correction-card .fix { background:#e6f4ea; padding:0.5rem; border-radius:4px; font-family:monospace; font-size:0.78rem; margin-top:0.5rem; }
+  .footer { text-align:center; padding:2rem; color:#5f6368; font-size:0.8rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔧 NetSage AI — Network Troubleshooting Dashboard</h1>
+  <p>AI-Assisted Cisco Packet Tracer Lab Diagnostics with Human-in-the-Loop Review</p>
+</div>
+
+<div class="container">
+
+  <!-- Summary metrics -->
+  <div class="metrics-row">
+    <div class="metric-card">
+      <div class="value">30</div>
+      <div class="label">Total Cases</div>
+    </div>
+    <div class="metric-card green">
+      <div class="value">83.3%</div>
+      <div class="label">AI Accuracy (pre-review)</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">100%</div>
+      <div class="label">Checker Coverage</div>
+    </div>
+    <div class="metric-card orange">
+      <div class="value">5</div>
+      <div class="label">Human Corrections</div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="chart-row">
+    <!-- Cases by Concept Tag -->
+    <div class="section">
+      <h2>Cases by Concept Tag</h2>
+      <div class="bar-chart">
+        <div class="bar-row"><span class="bar-label">OSPF</span><div class="bar-track"><div class="bar-fill blue" style="width:25%">4</div></div></div>
+        <div class="bar-row"><span class="bar-label">ACL</span><div class="bar-track"><div class="bar-fill blue" style="width:25%">4</div></div></div>
+        <div class="bar-row"><span class="bar-label">VLAN Trunking</span><div class="bar-track"><div class="bar-fill blue" style="width:25%">4</div></div></div>
+        <div class="bar-row"><span class="bar-label">DHCP</span><div class="bar-track"><div class="bar-fill blue" style="width:19%">3</div></div></div>
+        <div class="bar-row"><span class="bar-label">Inter-VLAN Routing</span><div class="bar-track"><div class="bar-fill blue" style="width:13%">2</div></div></div>
+        <div class="bar-row"><span class="bar-label">Addressing</span><div class="bar-track"><div class="bar-fill blue" style="width:13%">2</div></div></div>
+        <div class="bar-row"><span class="bar-label">NAT</span><div class="bar-track"><div class="bar-fill blue" style="width:13%">2</div></div></div>
+        <div class="bar-row"><span class="bar-label">Wireless</span><div class="bar-track"><div class="bar-fill blue" style="width:13%">2</div></div></div>
+        <div class="bar-row"><span class="bar-label">VLAN</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">Static Routing</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">Subnetting</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">Switching</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">Security/DAI</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">Port Security</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">HSRP</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">IPv6</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">CDP</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">VTP</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">DNS</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">Wireless/ACL</span><div class="bar-track"><div class="bar-fill blue" style="width:6%">1</div></div></div>
+      </div>
+    </div>
+
+    <!-- Cases by Severity -->
+    <div class="section">
+      <h2>Cases by Severity</h2>
+      <div class="pie-container">
+        <div class="pie" style="background:conic-gradient(#d93025 0deg 180deg, #f9ab00 180deg 252deg, #1e8e3e 252deg 360deg);">
+          <div class="pie-center">
+            <div class="num">30</div>
+            <div class="lbl">Total</div>
+          </div>
+        </div>
+        <div class="pie-legend">
+          <div><span class="dot" style="background:#d93025"></span> High — 15 cases (50%)</div>
+          <div><span class="dot" style="background:#f9ab00"></span> Medium — 12 cases (40%)</div>
+          <div><span class="dot" style="background:#1e8e3e"></span> Low — 3 cases (10%)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI vs Checker & OSI distribution -->
+  <div class="chart-row">
+    <div class="section">
+      <h2>AI Diagnosis vs. Expected Fault</h2>
+      <div class="bar-chart">
+        <div class="bar-row"><span class="bar-label">AI Correct</span><div class="bar-track"><div class="bar-fill green" style="width:83.3%">25</div></div></div>
+        <div class="bar-row"><span class="bar-label">AI Corrected</span><div class="bar-track"><div class="bar-fill orange" style="width:16.7%">5</div></div></div>
+        <div class="bar-row"><span class="bar-label">Checker Detected</span><div class="bar-track"><div class="bar-fill green" style="width:100%">30</div></div></div>
+        <div class="bar-row"><span class="bar-label">Checker Missed</span><div class="bar-track"><div class="bar-fill red" style="width:0%">0</div></div></div>
+        <div class="bar-row"><span class="bar-label">Accepted</span><div class="bar-track"><div class="bar-fill green" style="width:83.3%">25</div></div></div>
+        <div class="bar-row"><span class="bar-label">Edited</span><div class="bar-track"><div class="bar-fill orange" style="width:10%">3</div></div></div>
+        <div class="bar-row"><span class="bar-label">Rejected</span><div class="bar-track"><div class="bar-fill red" style="width:6.7%">2</div></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Cases by OSI Layer</h2>
+      <div class="bar-chart">
+        <div class="bar-row"><span class="bar-label">Layer 3</span><div class="bar-track"><div class="bar-fill teal" style="width:100%">14</div></div></div>
+        <div class="bar-row"><span class="bar-label">Layer 2</span><div class="bar-track"><div class="bar-fill teal" style="width:57%">8</div></div></div>
+        <div class="bar-row"><span class="bar-label">Layer 7</span><div class="bar-track"><div class="bar-fill teal" style="width:36%">5</div></div></div>
+        <div class="bar-row"><span class="bar-label">Layer 4</span><div class="bar-track"><div class="bar-fill teal" style="width:21%">3</div></div></div>
+        <div class="bar-row"><span class="bar-label">Layer 2/3</span><div class="bar-track"><div class="bar-fill teal" style="width:7%">1</div></div></div>
+        <div class="bar-row"><span class="bar-label">Layer 3/4</span><div class="bar-track"><div class="bar-fill teal" style="width:7%">1</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Corrected cases -->
+  <div class="section">
+    <h2>Responsible AI Log — 5 Cases Requiring Human Correction</h2>
+
+    <div class="correction-card">
+      <h3><span class="case-id">NET-006</span> — NAT Overload Missing <span class="badge badge-edited">Edited</span></h3>
+      <p class="detail"><strong>AI diagnosed:</strong> Missing `overload` keyword. <strong>What AI missed:</strong> The inside interface (Gi0/0) also lacked `ip nat inside` — a secondary fault. Reviewer added both commands.</p>
+      <div class="fix">interface GigabitEthernet0/0<br>ip nat inside<br>ip nat inside source list 1 interface Gi0/1 overload</div>
+    </div>
+
+    <div class="correction-card">
+      <h3><span class="case-id">NET-011</span> — Inter-Switch Access Port <span class="badge badge-rejected">Rejected</span></h3>
+      <p class="detail"><strong>AI diagnosed:</strong> Access port instead of trunk. <strong>What AI missed:</strong> Both ports were in VLAN 10 access mode — VLAN 10 should have worked. Real issue: SW2's VLAN database didn't have VLAN 10 active despite running-config showing it (config-database mismatch). AI should cross-reference `show vlan brief`.</p>
+    </div>
+
+    <div class="correction-card">
+      <h3><span class="case-id">NET-015</span> — Static Route Unreachable Next-Hop <span class="badge badge-edited">Edited</span></h3>
+      <p class="detail"><strong>AI diagnosed:</strong> Next-hop 10.0.0.5 unreachable. <strong>What AI missed:</strong> Confidence should be `high` (direct evidence), not `medium`. AI should have suggested correct next-hop 10.0.0.2 from topology context instead of a placeholder.</p>
+      <div class="fix">no ip route 172.16.0.0 255.255.0.0 10.0.0.5<br>ip route 172.16.0.0 255.255.0.0 10.0.0.2</div>
+    </div>
+
+    <div class="correction-card">
+      <h3><span class="case-id">NET-020</span> — Gateway Outside Subnet <span class="badge badge-edited">Edited</span></h3>
+      <p class="detail"><strong>AI diagnosed:</strong> Gateway 10.1.1.30 outside /28 subnet. <strong>What AI missed:</strong> Fix said "set gateway within subnet" without calculating the correct IP. Host 10.1.1.50/28 → subnet 10.1.1.48/28 → router at 10.1.1.49.</p>
+      <div class="fix">On PC: set Default Gateway to 10.1.1.49</div>
+    </div>
+
+    <div class="correction-card">
+      <h3><span class="case-id">NET-027</span> — HSRP Timer Mismatch <span class="badge badge-rejected">Rejected</span></h3>
+      <p class="detail"><strong>AI diagnosed:</strong> HSRP hello timer mismatch. <strong>What AI missed:</strong> The more critical issue is R1 (priority 110) lacking `standby 1 preempt` — even with matching timers, R1 cannot reclaim Active from R2 (priority 100). Fix must include preempt.</p>
+      <div class="fix">standby 1 timers 3 10<br>standby 1 preempt</div>
+    </div>
+  </div>
+
+  <!-- Full case table -->
+  <div class="section">
+    <h2>All 30 Cases — Summary Table</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Case ID</th>
+          <th>Concept</th>
+          <th>Severity</th>
+          <th>OSI</th>
+          <th>AI</th>
+          <th>Checker</th>
+          <th>Review</th>
+        </tr>
+      </thead>
+      <tbody id="caseTableBody">
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="footer">
+  NetSage AI — Automated Network Diagnostic Platform | 30 Cases | Hybrid Diagnostics + Human-in-the-Loop Review<br>
+  Generated 2026-08-26
+</div>
+
+<script>
+const cases = [
+  {id:"NET-001",concept:"Inter-VLAN Routing",sev:"High",osi:"Layer 3",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-002",concept:"DHCP",sev:"High",osi:"Layer 7",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-003",concept:"DNS",sev:"Medium",osi:"Layer 7",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-004",concept:"OSPF",sev:"High",osi:"Layer 3",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-005",concept:"ACL",sev:"Medium",osi:"Layer 4",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-006",concept:"NAT",sev:"High",osi:"Layer 3",ai:true,chk:true,rev:"edited"},
+  {id:"NET-007",concept:"Wireless/ACL",sev:"High",osi:"Layer 3",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-008",concept:"VLAN Trunking",sev:"Medium",osi:"Layer 2",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-009",concept:"Addressing",sev:"High",osi:"Layer 3",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-010",concept:"Switching",sev:"Low",osi:"Layer 2",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-011",concept:"VLAN Trunking",sev:"High",osi:"Layer 2",ai:false,chk:true,rev:"rejected"},
+  {id:"NET-012",concept:"OSPF",sev:"High",osi:"Layer 3",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-013",concept:"VLAN",sev:"Medium",osi:"Layer 2",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-014",concept:"DHCP",sev:"High",osi:"Layer 7",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-015",concept:"Static Routing",sev:"High",osi:"Layer 3",ai:true,chk:true,rev:"edited"},
+  {id:"NET-016",concept:"ACL",sev:"Medium",osi:"Layer 4",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-017",concept:"NAT",sev:"High",osi:"Layer 3",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-018",concept:"Wireless",sev:"High",osi:"Layer 7",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-019",concept:"VLAN Trunking",sev:"Low",osi:"Layer 2",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-020",concept:"Subnetting",sev:"High",osi:"Layer 3",ai:true,chk:true,rev:"edited"},
+  {id:"NET-021",concept:"OSPF",sev:"Medium",osi:"Layer 3",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-022",concept:"ACL",sev:"Medium",osi:"Layer 4",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-023",concept:"Addressing",sev:"High",osi:"Layer 3",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-024",concept:"VTP",sev:"Medium",osi:"Layer 2",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-025",concept:"Security/DAI",sev:"High",osi:"Layer 2",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-026",concept:"Port Security",sev:"Medium",osi:"Layer 2",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-027",concept:"HSRP",sev:"Medium",osi:"Layer 3",ai:false,chk:true,rev:"rejected"},
+  {id:"NET-028",concept:"Inter-VLAN Routing",sev:"High",osi:"Layer 2/3",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-029",concept:"IPv6",sev:"Medium",osi:"Layer 3",ai:true,chk:true,rev:"accepted"},
+  {id:"NET-030",concept:"CDP",sev:"Low",osi:"Layer 2",ai:true,chk:true,rev:"accepted"},
+];
+const sevBadge = s => `<span class="badge badge-${s.toLowerCase()}">${s}</span>`;
+const revBadge = r => `<span class="badge badge-${r}">${r.charAt(0).toUpperCase()+r.slice(1)}</span>`;
+const tbody = document.getElementById('caseTableBody');
+cases.forEach(c => {
+  tbody.innerHTML += `<tr>
+    <td><strong>${c.id}</strong></td>
+    <td>${c.concept}</td>
+    <td>${sevBadge(c.sev)}</td>
+    <td>${c.osi}</td>
+    <td>${c.ai ? '<span class="check">✓</span>' : '<span class="cross">✗</span>'}</td>
+    <td>${c.chk ? '<span class="check">✓</span>' : '<span class="cross">✗</span>'}</td>
+    <td>${revBadge(c.rev)}</td>
+  </tr>`;
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+  "system_name": "NetSage AI",
+  "version": "1.0.0",
+  "description": "AI-Assisted Network Troubleshooting Platform for Cisco Packet Tracer Labs",
+  "data": {
+    "cases_file": "data/cases.csv",
+    "total_cases": 30
+  },
+  "diagnostic_engine": {
+    "checker_module": "src/checker.py",
+    "engine_module": "src/engine.py",
+    "prompt_file": "prompts/diagnose_prompt.md",
+    "output_format": "JSON",
+    "output_fields": [
+      "root_cause",
+      "fault_category",
+      "osi_layer",
+      "confidence",
+      "evidence",
+      "next_command",
+      "fix_steps",
+      "reasoning"
+    ]
+  },
+  "confidence_levels": {
+    "high": "Direct, unambiguous evidence in show output",
+    "medium": "Strong indirect evidence, multiple possibilities narrowed",
+    "low": "Multiple possibilities remain, further investigation needed"
+  },
+  "human_review": {
+    "review_statuses": [
+      "accepted",
+      "edited",
+      "rejected",
+      "pending"
+    ],
+    "log_file": "outputs/review_log.json",
+    "min_corrections_required": 5,
+    "actual_corrections": 5
+  },
+  "dashboard": {
+    "streamlit_app": "src/app.py",
+    "html_dashboard": "outputs/dashboard.html",
+    "metrics_displayed": [
+      "total_cases",
+      "ai_accuracy",
+      "checker_coverage",
+      "reviewed_count",
+      "by_concept_tag",
+      "by_severity",
+      "by_osi_layer"
+    ]
+  },
+  "audit": {
+    "log_file": "docs/model_audit_log.md",
+    "tracks": [
+      "agreement_rate",
+      "human_overrides",
+      "false_positives",
+      "edge_cases"
+    ]
+  },
+  "tech_stack": {
+    "language": "Python 3.10+",
+    "ui": "Streamlit",
+    "data_processing": "Pandas",
+    "target_system": "Cisco IOS CLI / Packet Tracer",
+    "documentation": "Markdown + HTML"
+  }
+}

@@ -1,0 +1,412 @@
+case_id,symptom,topology_note,show_outputs,expected_fault,osi_layer,concept_tag,severity
+NET-001,"PC1 cannot reach Server1 in VLAN 30","PC1 on Fa0/1 (VLAN 10); Gateway on Router Sub-interface Gi0/0.10","GigabitEthernet0/0.10 is up, line protocol is up
+GigabitEthernet0/0.30 is administratively down, line protocol is down","Sub-interface administratively down",Layer 3,Inter-VLAN Routing,High
+NET-002,"PC2 assigned 169.254.x.x APIPA address","PC2 connected to Switch SW1 Port Fa0/2; DHCP Server located on Router R1","Router# show ip dhcp pool LAN_POOL
+Pool LAN_POOL :
+ Utilization mark (high/low)    : 100 / 0
+ Total addresses                : 10
+ Leased addresses               : 10
+ Pending event                  : none
+ 0 addresses are available in the pool
+Router# show ip dhcp binding
+Bindings from all pools not associated with VRF:
+IP address       Client-ID/              Lease expiration        Type       State      Interface
+                 Hardware address
+192.168.1.1      00:AB:CD:12:34:01        Aug 26 2026 09:00 AM    Automatic  Active     GigabitEthernet0/0
+192.168.1.2      00:AB:CD:12:34:02        Aug 26 2026 09:00 AM    Automatic  Active     GigabitEthernet0/0
+192.168.1.3      00:AB:CD:12:34:03        Aug 26 2026 09:00 AM    Automatic  Active     GigabitEthernet0/0
+192.168.1.4      00:AB:CD:12:34:04        Aug 26 2026 09:00 AM    Automatic  Active     GigabitEthernet0/0
+192.168.1.5      00:AB:CD:12:34:05        Aug 26 2026 09:00 AM    Automatic  Active     GigabitEthernet0/0
+192.168.1.6      00:AB:CD:12:34:06        Aug 26 2026 09:00 AM    Automatic  Active     GigabitEthernet0/0
+192.168.1.7      00:AB:CD:12:34:07        Aug 26 2026 09:00 AM    Automatic  Active     GigabitEthernet0/0
+192.168.1.8      00:AB:CD:12:34:08        Aug 26 2026 09:00 AM    Automatic  Active     GigabitEthernet0/0
+192.168.1.9      00:AB:CD:12:34:09        Aug 26 2026 09:00 AM    Automatic  Active     GigabitEthernet0/0
+192.168.1.10     00:AB:CD:12:34:0A        Aug 26 2026 09:00 AM    Automatic  Active     GigabitEthernet0/0","DHCP Scope Pool Exhaustion",Layer 7,DHCP,High
+NET-003,"PC1 can ping 8.8.8.8 but cannot open google.com","PC1 configured with static IP; DNS Server set to 192.168.1.5","Router# show running-config | section ip domain-lookup
+no ip domain-lookup
+Router# show running-config | include ip name-server
+ip name-server 192.168.1.5
+PC> nslookup google.com
+DNS request timed out.
+    timeout was 2 seconds.
+Server: Unknown
+Address: 192.168.1.5","DNS service disabled on client subnet gateway",Layer 7,DNS,Medium
+NET-004,"R1 and R2 fail to form OSPF adjacency","R1 Gi0/0 (10.0.0.1/24) connected to R2 Gi0/0 (10.0.0.2/24)","R1# show ip ospf interface GigabitEthernet0/0
+GigabitEthernet0/0 is up, line protocol is up
+  Internet Address 10.0.0.1/24, Area 0
+  Process ID 1, Router ID 1.1.1.1, Network Type BROADCAST, Cost: 1
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 1.1.1.1, Interface address 10.0.0.1
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+
+R2# show ip ospf interface GigabitEthernet0/0
+GigabitEthernet0/0 is up, line protocol is up
+  Internet Address 10.0.0.2/24, Area 0
+  Process ID 1, Router ID 2.2.2.2, Network Type BROADCAST, Cost: 1
+  Transmit Delay is 1 sec, State BDR, Priority 1
+  Designated Router (ID) 1.1.1.1, Interface address 10.0.0.1
+  Timer intervals configured, Hello 20, Dead 80, Wait 80, Retransmit 5
+R2# show ip ospf neighbor
+(no neighbors listed)","OSPF Hello Timer Mismatch",Layer 3,OSPF,High
+NET-005,"Web server port 80 unreachable from Sales subnet","Sales PC on 192.168.10.0/24; Web Server on 10.0.0.10/24","Router# show access-lists 101
+Extended IP access list 101
+    10 deny tcp 192.168.10.0 0.0.0.255 host 10.0.0.10 eq www
+    20 permit ip any any
+Router# show ip interface GigabitEthernet0/0
+GigabitEthernet0/0 is up, line protocol is up
+  Inbound  access list is 101
+PC> ping 10.0.0.10
+Reply from 10.0.0.10: bytes=32 time=1ms TTL=127
+PC> curl http://10.0.0.10
+curl: (7) Failed to connect to 10.0.0.10 port 80: Connection refused","Extended ACL blocking HTTP traffic",Layer 4,ACL,Medium
+NET-006,"Internal PCs cannot access external internet","Router R1 WAN interface connected to ISP; LAN on 192.168.1.0/24","Router# show running-config | section ip nat
+ip nat inside source list 1 interface GigabitEthernet0/1
+Router# show ip access-lists 1
+Standard IP access list 1
+    permit 192.168.1.0 0.0.0.255
+Router# show running-config | include ip nat
+ip nat inside source list 1 interface GigabitEthernet0/1
+Router# show ip nat translations
+(no translations listed)
+PC> ping 8.8.8.8
+Reply from 8.8.8.8: bytes=32 time=12ms TTL=113
+PC> ping www.google.com
+Pinging www.google.com [142.250.0.0] with 32 bytes of data:
+Request timed out.","NAT Overload/PAT keyword missing",Layer 3,NAT,High
+NET-007,"Guest Wi-Fi users can access internal private servers","Guest AP connected to Switch Fa0/12 tagged VLAN 50","Router# show access-lists GUEST_ACL
+Extended IP access list GUEST_ACL
+    10 permit ip 192.168.50.0 0.0.0.255 any
+Router# show running-config interface GigabitEthernet0/0.50
+encapsulation dot1Q 50
+ip address 192.168.50.1 255.255.255.0
+ip access-group GUEST_ACL in
+GuestPC> ping 192.168.1.100
+Reply from 192.168.1.100: bytes=32 time=1ms TTL=127","Overly permissive ACL on Guest VLAN",Layer 3,Wireless/ACL,High
+NET-008,"Trunk link between SW1 and SW2 failing to carry VLAN 20 traffic","SW1 Fa0/24 connected to SW2 Fa0/24","SW1# show interfaces trunk
+
+Port        Mode         Encapsulation  Status        Native vlan
+Fa0/24      on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Fa0/24      10,30,40
+Port        Vlans allowed and active in management domain
+Fa0/24      10,30,40
+Port        Vlans in spanning tree forwarding state and not pruned
+Fa0/24      10,30,40
+SW1# show vlan brief
+VLAN Name                             Status    Ports
+20   HR                               active    Fa0/5
+PC> ping 192.168.20.10
+Request timed out.","VLAN pruned/missing from trunk allowed list",Layer 2,VLAN Trunking,Medium
+NET-009,"PC3 gets correct IP but cannot ping default gateway 192.168.1.1","PC3 IP 192.168.1.50/24; Gateway set to 192.168.1.254 on PC","PC> ipconfig
+IP Address......................: 192.168.1.50
+Subnet Mask.....................: 255.255.255.0
+Default Gateway................: 192.168.1.254
+PC> ping 192.168.1.1
+Pinging 192.168.1.1 with 32 bytes of data:
+Reply from 192.168.1.50: Destination host unreachable.
+PC> ping 192.168.1.254
+Pinging 192.168.1.254 with 32 bytes of data:
+Request timed out.","Host Default Gateway IP Misconfiguration",Layer 3,Addressing,High
+NET-010,"Switch SW1 management interface unreachable via SSH","SW1 VLAN 1 interface IP 192.168.1.2/24","SW1# show running-config interface Vlan1
+interface Vlan1
+ ip address 192.168.1.2 255.255.255.0
+ shutdown
+end
+SW1# show ip interface brief
+Vlan1                  192.168.1.2    YES manual administratively down down
+AdminPC> ssh -l admin 192.168.1.2
+% Connection refused by remote host","Management SVI interface in shutdown state",Layer 2,Switching,Low
+NET-011,"PC1 and PC2 in VLAN 10 cannot ping each other across switch","PC1 on SW1 Fa0/5; PC2 on SW2 Fa0/5","SW1# show interfaces status
+Port      Name               Status       Vlan       Duplex  Speed Type
+Fa0/5     PC1                connected    10         a-full  a-100  10/100BaseTX
+Fa0/24    SW2-LINK           connected    trunk      a-full  a-100  10/100BaseTX
+SW1# show running-config interface Fa0/24
+interface FastEthernet0/24
+ switchport mode access
+ switchport access vlan 10
+SW2# show running-config interface Fa0/24
+interface FastEthernet0/24
+ switchport mode access
+ switchport access vlan 10
+PC1> ping 192.168.10.2
+Request timed out.","Inter-switch link configured as access instead of trunk",Layer 2,VLAN Trunking,High
+NET-012,"Branch router R2 missing routes to Head Office networks","R2 connected to R1 via Serial 0/1/0","R2# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+1.1.1.1           1   FULL/BDR        00:00:34    10.0.0.1        Serial0/1/0
+R2# show ip ospf interface Serial0/1/0
+Serial0/1/0 is up, line protocol is up
+  Internet Address 10.0.0.2/30, Area 0
+  Process ID 1, Router ID 2.2.2.2, Network Type POINT_TO_POINT, Cost: 64
+  Transmit Delay is 1 sec, State POINT_TO_POINT
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+  Passive interface is enabled
+R2# show ip route ospf
+(no OSPF routes in routing table)","Passive interface enabled on active OSPF link",Layer 3,OSPF,High
+NET-013,"Finance PC cannot access Finance Server in VLAN 40","Finance PC on Fa0/10 (VLAN 40); Switch port configuration check","SW1# show running-config interface FastEthernet0/10
+interface FastEthernet0/10
+ switchport mode access
+ switchport access vlan 14
+end
+SW1# show vlan brief
+VLAN Name                             Status    Ports
+14   Engineering                     active    Fa0/10
+40   Finance                         active
+FinancePC> ping 192.168.40.10
+Request timed out.","Switch port assigned to wrong access VLAN",Layer 2,VLAN,Medium
+NET-014,"DHCP Relay failing for remote branch subnet","Branch router R2 Gi0/0 receives DHCP Discover from clients","R2# show running-config interface GigabitEthernet0/0
+interface GigabitEthernet0/0
+ ip address 192.168.20.1 255.255.255.0
+ duplex auto
+ speed auto
+end
+R2# show ip interface GigabitEthernet0/0
+GigabitEthernet0/0 is up, line protocol is up
+  Internet address is 192.168.20.1/24
+  Helper address is not set
+BranchPC> ipconfig
+IP Address......................: 0.0.0.0
+DHCP Server configured at 10.0.0.5
+BranchPC> ipconfig /renew
+DHCP request timed out.","Missing IP Helper-Address for DHCP Relay",Layer 7,DHCP,High
+NET-015,"Static route traffic dropping intermittently","Router R1 static route configured towards Router R2","R1# show ip route static
+S    172.16.0.0/16 [1/0] via 10.0.0.5
+R1# show ip route 10.0.0.5
+% Network not in table
+R1# show ip interface brief
+GigabitEthernet0/0    10.0.0.1      YES manual up                    up
+GigabitEthernet0/1    unassigned    YES unset  administratively down down
+R1# ping 10.0.0.5
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.0.0.5, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)","Invalid static route next-hop IP address",Layer 3,Static Routing,High
+NET-016,"FTP connections to File Server timing out","Client on 192.168.1.0/24; Server on 10.0.0.25","Router# show access-lists 100
+Extended IP access list 100
+    10 permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.25 eq 20
+    20 permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.25 eq ftp-data
+    30 deny ip any any
+PC> ftp 10.0.0.25
+Trying 10.0.0.25 ...
+% Connection timed out
+PC> ping 10.0.0.25
+Reply from 10.0.0.25: bytes=32 time=1ms TTL=127","ACL missing FTP control port 21 permit rule",Layer 4,ACL,Medium
+NET-017,"Static NAT mapping for Internal Web Server not working","Public IP 203.0.113.10 mapped to Private IP 192.168.1.100","Router# show running-config | include ip nat
+ip nat inside source static 192.168.1.100 203.0.113.10
+Router# show running-config interface GigabitEthernet0/0
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ duplex auto
+ speed auto
+end
+Router# show running-config interface GigabitEthernet0/1
+interface GigabitEthernet0/1
+ ip address 203.0.113.1 255.255.255.252
+ ip nat outside
+ duplex auto
+ speed auto
+end
+Router# show ip nat translations
+Pro Inside global      Inside local       Outside local      Outside global
+(no translations listed)
+ExternalPC> curl http://203.0.113.10
+curl: (7) Failed to connect to 203.0.113.10 port 80: Connection refused","NAT interface direction missing on internal interface",Layer 3,NAT,High
+NET-018,"Wireless clients unable to authenticate to WPA2 Enterprise","RADIUS Server on 10.0.0.50; WLC managing APs","WLC> show radius summary
+RADIUS Server 1:
+  IP Address       : 10.0.0.50
+  Port             : 1812
+  Shared Secret    : incorrect_secret_key
+  Status           : Dead (Auth Failed)
+
+RADIUS Server Configuration:
+  Network User     : Yes
+  Management       : Yes
+  IPsec            : No
+
+WLC> show client summary
+AP Name           MAC Address       State
+AP-1              00:11:22:33:44:55 Probing
+AP-1              00:AA:BB:CC:DD:EE Probing
+(no authenticated clients) Server 10.0.0.50 key 7 1107283A2D3F3B3D Shared secret mismatch","RADIUS Shared Secret Mismatch",Layer 7,Wireless,High
+NET-019,"Native VLAN mismatch warnings flooding switch logs","SW1 Fa0/1 connected to SW2 Fa0/1 trunk link","SW1# show interfaces trunk
+Port        Mode         Encapsulation  Status        Native vlan
+Fa0/1       on           802.1q         trunking      10
+Port        Vlans allowed on trunk
+Fa0/1       1-4094
+
+SW2# show interfaces trunk
+Port        Mode         Encapsulation  Status        Native vlan
+Fa0/1       on           802.1q         trunking      99
+Port        Vlans allowed on trunk
+Fa0/1       1-4094
+
+SW1# show logging
+%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on FastEthernet0/1 (10), with SW2 FastEthernet0/1 (99).","Native VLAN Mismatch on trunk link",Layer 2,VLAN Trunking,Low
+NET-020,"PC unable to communicate with hosts outside local subnet","PC IP 10.1.1.50/28; Default Gateway 10.1.1.30/28","PC> ipconfig
+IP Address......................: 10.1.1.50
+Subnet Mask.....................: 255.255.255.240
+Default Gateway................: 10.1.1.30
+PC> ping 10.1.1.30
+Pinging 10.1.1.30 with 32 bytes of data:
+Request timed out.
+PC> ping 10.1.1.49
+Reply from 10.1.1.49: bytes=32 time=1ms TTL=255
+PC> route print
+Network Destination        Netmask          Gateway         Interface
+0.0.0.0                    0.0.0.0          10.1.1.30       10.1.1.50
+10.1.1.48                  255.255.255.240  10.1.1.50       10.1.1.50","Default Gateway outside client subnet range",Layer 3,Subnetting,High
+NET-021,"OSPF route redistribution failing between OSPF and EIGRP","Router R1 running OSPF 1 and EIGRP 100","R1# show ip route ospf
+O    10.1.0.0/16 [110/11] via 10.0.0.2, 00:05:00, GigabitEthernet0/0
+R1# show ip route eigrp
+D    172.16.0.0/16 [90/409600] via 192.168.1.2, 00:05:00, GigabitEthernet0/1
+R1# show running-config | section router ospf
+router ospf 1
+ redistribute eigrp 100
+ network 10.0.0.0 0.0.0.255 area 0
+R1# show ip ospf database
+OSPF Router with ID (1.1.1.1) (Process ID 1)
+        Router Link States (Area 0)
+(no external or redistributed routes visible in OSPF database)
+R2# show ip route ospf
+(no OSPF redistributed routes from EIGRP domain visible)","OSPF redistribution missing subnets flag",Layer 3,OSPF,Medium
+NET-022,"Users unable to reach external HTTPS sites","Edge Firewall filtering outbound traffic","Router# show access-lists OUTBOUND
+Extended IP access list OUTBOUND
+    10 permit tcp any any eq www
+    20 deny ip any any log
+Router# show running-config | include ip access-group
+ip access-group OUTBOUND out on GigabitEthernet0/1
+PC> ping www.google.com
+Pinging www.google.com [142.250.0.0] with 32 bytes of data:
+Reply from 142.250.0.0: bytes=32 time=15ms TTL=113
+PC> curl https://www.google.com
+curl: (7) Failed to connect to www.google.com port 443: Connection timed out","ACL blocking SSL/TLS port 443",Layer 4,ACL,Medium
+NET-023,"Duplicate IP address conflict detected on LAN","Host A and Host B statically configured with same IP","SW1# show logging
+%IP-4-DUP_ADDR: Duplicate address 192.168.1.100 on FastEthernet0/1, sourced by 00:1B:44:11:3A:B7
+SW1# show mac address-table address 00:1B:44:11:3A:B7
+          Mac Address Table
+-------------------------------------------
+Vlan    Mac Address       Type        Ports
+  10    00:1B:44:11:3A:B7 DYNAMIC     Fa0/1
+  10    00:1B:44:11:3A:B7 DYNAMIC     Fa0/2
+SW1# show ip arp 192.168.1.100
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+Internet  192.168.1.100     0          00:1B:44:11:3A:B7 ARPA   GigabitEthernet0/0
+Internet  192.168.1.100     0          00:50:56:AB:CD:EF ARPA   GigabitEthernet0/0","Duplicate IP Address Assignment",Layer 3,Addressing,High
+NET-024,"VTP updates not propagating across switches","SW1 configured as VTP Server; SW2 configured as VTP Client","SW1# show vtp status
+VTP Version capable             : 1 to 3
+VTP version running             : 2
+VTP Domain Name                 : CORP
+VTP Pruning Mode                : Disabled
+VTP Traps Generation            : Disabled
+Device ID                       : 0011.2233.4455
+Configuration last modified by 0.0.0.0 at 0-0-00 00:00:00
+Local updater ID is 0.0.0.0 (no valid interface found)
+
+SW2# show vtp status
+VTP Version capable             : 1 to 3
+VTP version running             : 2
+VTP Domain Name                 : corp
+VTP Pruning Mode                : Disabled
+VTP Traps Generation            : Disabled
+Device ID                       : 0011.2233.4456
+VLANs not synchronized: VLAN 30 is on SW1 but missing on SW2","VTP Domain Name Mismatch",Layer 2,VTP,Medium
+NET-025,"Dynamic ARP Inspection (DAI) dropping legitimate traffic","Switch SW1 DAI enabled on VLAN 10","SW1# show ip arp inspection
+Source Mac Validation      : Disabled
+Destination Mac Validation : Disabled
+IP Address Validation      : Disabled
+
+Vlan      Configuration    Operation   Source Match   Dest Match   IP Match
+ 10       Enabled          Active      Disabled       Disabled     Disabled
+
+Vlan       Interfaces
+ 10        Fa0/1-Fa0/10
+
+SW1# show running-config interface GigabitEthernet0/1
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+end
+SW1# show logging | include ARP
+%SW_DAI-4-DHCP_SNOOPING_DENY: ARP denied on Fa0/5, src 00:11:22:33:44:55, dst 00:66:77:88:99:AA","Uplink trunk port not configured as DAI trusted",Layer 2,Security/DAI,High
+NET-026,"Port Security putting switch port into err-disabled state","Switch Fa0/10 port security configured with max 1 MAC address","SW1# show interfaces status Fa0/10
+Port      Name               Status       Vlan       Duplex  Speed Type
+Fa0/10    WORKSTATION        err-disabled 10         auto    auto  10/100BaseTX
+SW1# show port-security interface FastEthernet0/10
+Port Security              : Enabled
+Port Status                : Secure-shutdown
+Violation Mode             : Shutdown
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 2
+Configured MAC Addresses   : 1
+Sticky MAC Addresses       : 0
+Last Source Address        : 00:AA:BB:CC:DD:EE
+Security Violation Count   : 2
+SW1# show logging | include PORT_SECURITY
+%PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred on port Fa0/10, caused by MAC address 00:AA:BB:CC:DD:EE.","Port security violation limit exceeded",Layer 2,Port Security,Medium
+NET-027,"HSRP Standby router continuously taking over Active role","R1 (Primary) and R2 (Secondary) in HSRP Group 1","R1# show standby
+GigabitEthernet0/0 - Group 1
+  Local state is Standby
+  Priority 110 (configured 110)
+  Hellotime 3 sec, holdtime 10 sec
+  Virtual IP address is 192.168.1.254
+  Active router is 192.168.1.2, priority 100 (expires in 8 sec)
+  Standby router is local
+  8 state changes, last state change 00:00:15
+
+R2# show standby
+GigabitEthernet0/0 - Group 1
+  Local state is Active
+  Priority 100 (configured 100)
+  Hellotime 10 sec, holdtime 30 sec
+  Virtual IP address is 192.168.1.254
+  Active router is local
+  Standby router is 192.168.1.1, priority 110
+  12 state changes, last state change 00:00:12","HSRP Timer Mismatch between peers",Layer 3,HSRP,Medium
+NET-028,"Router sub-interface encapsulation missing dot1q tag","Router R1 sub-interface Gi0/0.20","R1# show running-config interface GigabitEthernet0/0.20
+interface GigabitEthernet0/0.20
+ ip address 192.168.20.1 255.255.255.0
+end
+R1# show interfaces GigabitEthernet0/0.20
+GigabitEthernet0/0.20 is up, line protocol is down
+  Hardware is PQ3_TSEC, address is 00d0.ff9e.5501
+  Internet address is 192.168.20.1/24
+  MTU 1500 bytes, BW 1000000 Kbit/sec, DLY 10 usec,
+  Encapsulation Unknown
+PC> ping 192.168.20.1
+Pinging 192.168.20.1 with 32 bytes of data:
+Request timed out.","Missing 802.1Q encapsulation on sub-interface",Layer 2/3,Inter-VLAN Routing,High
+NET-029,"IPv6 SLAAC clients not receiving prefix information","Router R1 Gi0/0 configured for IPv6","R1# show running-config interface GigabitEthernet0/0
+interface GigabitEthernet0/0
+ ipv6 address 2001:DB8:1::1/64
+ ipv6 nd suppress-ra
+ duplex auto
+ speed auto
+end
+R1# show ipv6 interface GigabitEthernet0/0
+GigabitEthernet0/0 is up, line protocol is up
+  IPv6 is enabled, link-local address is FE80::1
+  Global unicast address(es):
+    2001:DB8:1::1, subnet is 2001:DB8:1::/64
+  Joined group address(es):
+    FF02::1
+    FF02::2
+  ND DAD is enabled, number of DAD attempts: 1
+  ND reachable time is 30000 milliseconds
+  ND advertised reachable time is 0 milliseconds
+  ND router advertisements are suppressed
+PC> ipconfig
+IPv6 Address.....................: fe80::a00:27ff:fe4e:66a1
+Default Gateway..................: ::","IPv6 Router Advertisements (RA) suppressed",Layer 3,IPv6,Medium
+NET-030,"CDP neighbor discovery failing between Cisco devices","R1 connected directly to SW1 via Gi0/0","R1# show running-config | include cdp
+no cdp run
+R1# show cdp
+% CDP is not enabled
+R1# show cdp neighbors
+% CDP is not enabled
+SW1# show cdp neighbors
+(no R1 neighbor visible, only SW2 listed)
+SW1# show cdp interface FastEthernet0/24
+FastEthernet0/24 is up, line protocol is up
+  CDP enabled : Yes
+  Sending CDP packets every 60 seconds
+  Holdtime is 180 seconds","CDP disabled globally on device",Layer 2,CDP,Low
